@@ -92,6 +92,7 @@ internal sealed class MonitorSession
         {
             while (!token.IsCancellationRequested)
             {
+                var started = System.Diagnostics.Stopwatch.StartNew();
                 if (tracker.State != MonitorState.Offline)
                 {
                     int version = connectionVersion;
@@ -116,7 +117,8 @@ internal sealed class MonitorSession
                         }
                     }
                 }
-                await speedWake.WaitAsync(TimeSpan.FromMinutes(settings.IntervalMinutes), token);
+                var remaining = TimeSpan.FromSeconds(settings.SpeedIntervalSeconds) - started.Elapsed;
+                await speedWake.WaitAsync(remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero, token);
             }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }

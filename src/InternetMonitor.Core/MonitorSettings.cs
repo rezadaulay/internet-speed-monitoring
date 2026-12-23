@@ -2,18 +2,35 @@ namespace InternetMonitor.Core;
 
 public sealed record MonitorSettings
 {
+    public const int MinimumIntervalSeconds = 5;
+    // SemaphoreSlim timeouts are limited to Int32.MaxValue milliseconds.
+    public const int MaximumIntervalSeconds = int.MaxValue / 1000;
+
     public decimal MinimumMbps { get; init; } = 30m;
     public int ConnectionSeconds { get; init; } = 15;
-    public int IntervalMinutes { get; init; } = 5;
+    public int SpeedIntervalSeconds { get; init; } = 300;
     public bool NotificationsEnabled { get; init; } = true;
     public bool StartWithWindows { get; init; } = true;
 
+    [System.Text.Json.Serialization.JsonPropertyName("IntervalMinutes")]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? LegacyIntervalMinutes { get; init; }
+
     public bool IsValid() =>
         MinimumMbps is >= 0.1m and <= 10000m &&
-        ConnectionSeconds is 15 or 30 or 60 &&
-        IntervalMinutes is 2 or 5 or 10 or 15;
+        ConnectionSeconds is >= MinimumIntervalSeconds and <= MaximumIntervalSeconds &&
+        SpeedIntervalSeconds is >= MinimumIntervalSeconds and <= MaximumIntervalSeconds &&
+        LegacyIntervalMinutes is null;
 
-    public double EstimatedMegabytesPerDay => 4.0 * 1440 / IntervalMinutes;
+    public MonitorSettings? MigrateLegacyIntervals()
+    {
+        if (LegacyIntervalMinutes is null) return IsValid() ? this : null;
+        if (LegacyIntervalMinutes < 1 || LegacyIntervalMinutes > MaximumIntervalSeconds / 60) return null;
+        var migrated = this with { SpeedIntervalSeconds = LegacyIntervalMinutes.Value * 60, LegacyIntervalMinutes = null };
+        return migrated.IsValid() ? migrated : null;
+    }
+
+    public double EstimatedMegabytesPerDay => 4.0 * 86400 / SpeedIntervalSeconds;
 }
 
 public enum MonitorState { Checking, Good, Slow, Offline, TestUnavailable }

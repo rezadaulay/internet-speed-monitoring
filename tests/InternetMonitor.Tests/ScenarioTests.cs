@@ -69,7 +69,7 @@ public class ScenarioTests
     {
         var settings = new MonitorSettings
         {
-            MinimumMbps = 12.5m, ConnectionSeconds = 30, IntervalMinutes = 10,
+            MinimumMbps = 12.5m, ConnectionSeconds = 30, SpeedIntervalSeconds = 600,
             NotificationsEnabled = false, StartWithWindows = false
         };
         var restored = JsonSerializer.Deserialize<MonitorSettings>(JsonSerializer.Serialize(settings));
