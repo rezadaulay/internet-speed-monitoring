@@ -33,7 +33,9 @@ internal static class Ui
         MonitorState.TestUnavailable => "Test unavailable",
         _ => state.ToString()
     };
-    public static Color StateColor(MonitorState state) => state switch
+    public static Color StateColor(MonitorState state) => StateColor(state, SystemInformation.HighContrast);
+
+    internal static Color StateColor(MonitorState state, bool highContrast) => highContrast ? SystemColors.ControlText : state switch
     {
         MonitorState.Good => Color.SeaGreen,
         MonitorState.Slow => Color.DarkGoldenrod,

@@ -9,7 +9,6 @@ internal sealed class MonitorSession
     private readonly CloudflareProbe probe;
     private readonly MonitorStateTracker tracker;
     private readonly CancellationTokenSource lifetime = new();
-    private readonly SemaphoreSlim connectionWake = new(0, 1);
     private readonly SemaphoreSlim speedWake = new(0, 1);
     private readonly Action<MonitorState, double?, bool, string?> publish;
     private readonly IncidentTracker incidents = new();
@@ -32,10 +31,11 @@ internal sealed class MonitorSession
         loops = Task.WhenAll(ConnectionLoop(), SpeedLoop());
     }
 
-    public void TestNow()
+    public async Task<SpeedTestResult> RunManualTestAsync(CancellationToken cancellationToken)
     {
-        Wake(connectionWake);
-        Wake(speedWake);
+        if (stopped) throw new OperationCanceledException();
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, cancellationToken);
+        return await probe.MeasureFullAsync(linked.Token);
     }
 
     public void Stop()
@@ -46,7 +46,6 @@ internal sealed class MonitorSession
         _ = (loops ?? Task.CompletedTask).ContinueWith(_ =>
         {
             lifetime.Dispose();
-            connectionWake.Dispose();
             speedWake.Dispose();
         }, TaskScheduler.Default);
     }
@@ -79,7 +78,7 @@ internal sealed class MonitorSession
                 if (previous != tracker.State) Publish(false);
                 if (previous == MonitorState.Offline && success) Wake(speedWake);
                 var remaining = TimeSpan.FromSeconds(settings.ConnectionSeconds) - started.Elapsed;
-                if (remaining > TimeSpan.Zero) await connectionWake.WaitAsync(remaining, token);
+                if (remaining > TimeSpan.Zero) await Task.Delay(remaining, token);
             }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
