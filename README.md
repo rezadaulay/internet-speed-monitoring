@@ -1,5 +1,7 @@
 # Internet Monitor
 
+![Internet Monitor icon](docs/images/internet-monitor-icon.png)
+
 ## Why I built this
 
 I built Internet Monitor to help my colleagues at Pinnacle Business Services Sdn Bhd keep an eye on their connection during calls and live chats. When the connection slows down or drops, a Windows notification gives them a quick heads-up. The local history also gives them a record they can share with IT.
@@ -44,3 +46,7 @@ Tests use simulated HTTP responses and do not contact Cloudflare. Windows tray, 
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for branch, pull request, and release conventions.
+
+## Icons
+
+The app and tray icons are in `src/InternetMonitor.Windows/Assets`. To regenerate them, install Pillow and run `python3 scripts/generate-icons.py`. SVG sources and multi-resolution ICO files are included.

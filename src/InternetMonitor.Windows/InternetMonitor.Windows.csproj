@@ -7,9 +7,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>InternetMonitor</AssemblyName>
+    <ApplicationIcon>Assets/app.ico</ApplicationIcon>
     <RootNamespace>InternetMonitor.Windows</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../InternetMonitor.Core/InternetMonitor.Core.csproj" />
+    <EmbeddedResource Include="Assets/tray-*.ico" LogicalName="InternetMonitor.Windows.Assets.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

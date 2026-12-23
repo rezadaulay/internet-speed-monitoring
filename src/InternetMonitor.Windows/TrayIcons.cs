@@ -1,32 +1,13 @@
-using System.Drawing.Drawing2D;
-using System.Runtime.InteropServices;
-
 namespace InternetMonitor.Windows;
 
 internal static class TrayIcons
 {
-    [DllImport("user32.dll")]
-    private static extern bool DestroyIcon(IntPtr handle);
-
-    public static Icon Create(Color color)
+    public static Icon Load(string state)
     {
-        using var bitmap = new Bitmap(32, 32);
-        using (var graphics = Graphics.FromImage(bitmap))
-        {
-            graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            using var background = new SolidBrush(Color.FromArgb(35, 43, 54));
-            using var foreground = new SolidBrush(color);
-            graphics.FillEllipse(background, 1, 1, 30, 30);
-            graphics.FillRectangle(foreground, 7, 19, 4, 6);
-            graphics.FillRectangle(foreground, 14, 14, 4, 11);
-            graphics.FillRectangle(foreground, 21, 8, 4, 17);
-        }
-        IntPtr handle = bitmap.GetHicon();
-        try
-        {
-            using var borrowed = Icon.FromHandle(handle);
-            return (Icon)borrowed.Clone();
-        }
-        finally { DestroyIcon(handle); }
+        string resource = $"InternetMonitor.Windows.Assets.tray-{state}.ico";
+        using var stream = typeof(TrayIcons).Assembly.GetManifestResourceStream(resource)
+            ?? throw new InvalidOperationException($"Missing tray icon: {state}");
+        using var icon = new Icon(stream, SystemInformation.SmallIconSize);
+        return (Icon)icon.Clone();
     }
 }
