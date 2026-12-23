@@ -1,0 +1,16 @@
+# Windows smoke tests
+
+These checks require Windows 10 or 11 x64. Run them on a pilot computer with permission to change its network connection.
+
+1. Launch the portable EXE as a standard user. Confirm setup opens and defaults to 30 Mbps, 15 seconds, and 5 minutes.
+2. Start monitoring. Confirm the tray icon appears, its tooltip updates, and Status opens on double-click. Windows may hide the icon in the overflow menu.
+3. Select Test Now. Confirm a speed result appears and the app remains responsive.
+4. Set the threshold above the measured speed and select Test Now. Confirm Slow and one notification. Repeat the test and confirm there is no duplicate alert.
+5. Lower the threshold below the measured speed and test again. Confirm Good and one recovery notification.
+6. Disconnect the network. After two failed checks, confirm Offline. Reconnect and confirm monitoring resumes and a fresh speed test runs.
+7. Block access to Cloudflare with the help of IT. Confirm connection checks fail and the message asks the user to check the network. A speed-only failure should show Test unavailable.
+8. Change both intervals and disable notifications. Save, restart, and confirm settings persist and alerts remain disabled.
+9. Open History and export a CSV. Verify timestamps, status, and download speed. Open Help and verify the instructions match the menu.
+10. Enable startup, sign out and sign in. Confirm the app starts once. Disable startup and repeat.
+11. Sleep and resume the computer. Confirm monitoring resumes without duplicate tray icons.
+12. Exit from the tray. Confirm the icon disappears and the process ends.

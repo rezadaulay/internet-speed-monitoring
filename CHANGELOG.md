@@ -1,0 +1,11 @@
+# Changelog
+
+Changes are recorded here using Keep a Changelog sections.
+
+## [Unreleased]
+
+### Added
+
+- Windows tray monitoring with configurable connection checks and download tests.
+- Windows alerts, local history, CSV export, and an offline Help page.
+- xUnit tests and GitHub Actions checks.

@@ -1,0 +1,38 @@
+# .NET build output
+**/bin/
+**/obj/
+artifacts/
+publish/
+*.exe
+*.dll
+*.pdb
+
+# Test results and coverage
+**/TestResults/
+coverage/
+*.coverage
+*.coveragexml
+coverage.cobertura.xml
+
+# Local IDE settings
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.rsuser
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+*.pem
+settings.local.json
+
+# Operating systems
+.DS_Store
+Thumbs.db
+Desktop.ini

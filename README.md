@@ -1,0 +1,46 @@
+# Internet Monitor
+
+## Why I built this
+
+I built Internet Monitor to help my colleagues at Pinnacle Business Services Sdn Bhd keep an eye on their connection during calls and live chats. When the connection slows down or drops, a Windows notification gives them a quick heads-up. The local history also gives them a record they can share with IT.
+
+This is a personal project for my colleagues.
+
+A lightweight Windows system-tray app for customer service teams. It checks connectivity and measures download speed against Cloudflare.
+
+## Run
+
+Publish the portable Windows x64 executable, then copy the contents of the output folder to a permanent location on the Windows computer.
+
+```sh
+dotnet publish src/InternetMonitor.Windows -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/win-x64
+```
+
+Run `InternetMonitor.exe`. No administrator access or separate .NET installation is required. Keep the executable in the same location if Windows startup is enabled. Windows may place the tray icon in the hidden-icons area. Use Windows taskbar settings to show it.
+
+Requires the .NET 10 SDK to build. Target Windows 10/11 x64. Windows execution and notification behavior should be verified on a Windows pilot machine.
+
+## Use
+
+The initial setup defaults to a 30 Mbps download threshold, a connection check every 15 seconds, and a speed test every 5 minutes. Right-click the tray icon for Status, Test Now, Settings, History, Help, or Exit. Hover for the latest result. Double-click for Status.
+
+Two consecutive failed connection checks mark the connection Offline. A speed result below the threshold marks it Slow. Windows notifications appear once per incident and once when speed returns to the threshold. A failed speed test is shown as Test unavailable. Checks resume after sleep.
+
+Settings and seven days of history are stored under `%LOCALAPPDATA%\InternetMonitor`. History can be exported to CSV. Startup uses the current user's Windows Run registry key.
+
+## Measurement and deployment
+
+A speed test downloads 4 MB from Cloudflare and estimates throughput over the full request duration. This is a lightweight estimate and can differ from full speed tests or performance to a CS application. At the default interval, speed tests use about 384 MB per computer per eight hours, plus small connectivity checks. Cloudflare sees connection information such as the client IP. Review Cloudflare's policies and confirm automated use is acceptable with IT before fleet rollout. The public endpoint has no service guarantee established by this project.
+
+## Tests
+
+```sh
+dotnet test -c Release
+dotnet test -c Release --collect:"XPlat Code Coverage"
+```
+
+Tests use simulated HTTP responses and do not contact Cloudflare. Windows tray, startup, and notification behavior still require a Windows smoke test.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branch, pull request, and release conventions.

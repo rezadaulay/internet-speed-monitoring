@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/InternetMonitor.Core/InternetMonitor.Core.csproj" />
+    <Project Path="src/InternetMonitor.Windows/InternetMonitor.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/InternetMonitor.Tests/InternetMonitor.Tests.csproj" />
+  </Folder>
+</Solution>
