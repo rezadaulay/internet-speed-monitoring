@@ -28,7 +28,7 @@ The initial setup defaults to a 30 Mbps download threshold, a connection check e
 
 Two consecutive failed connection checks mark the connection Offline. A speed result below the threshold marks it Slow. Windows notifications appear once per incident and once when speed returns to the threshold. A failed speed test is shown as Test unavailable. Checks resume after sleep.
 
-Settings and seven days of history are stored under `%LOCALAPPDATA%\InternetMonitor`. History can be exported to CSV. Startup uses the current user's Windows Run registry key.
+Settings and up to one month of history are stored under `%LOCALAPPDATA%\InternetMonitor`. History offers the last 1, 6, or 12 hours, 1, 2, or 7 days, or 1 month. The view refreshes every minute and can also be refreshed manually. CSV export uses the selected range. Older records already removed by earlier versions cannot be recovered. Startup uses the current user's Windows Run registry key.
 
 ## Measurement and deployment
 
@@ -54,3 +54,7 @@ The app and tray icons are in `src/InternetMonitor.Windows/Assets`. To regenerat
 ## Author
 
 Muhamad Alfisyahreza Daulay · [daulayreza@gmail.com](mailto:daulayreza@gmail.com)
+
+## License
+
+Released under the [MIT License](LICENSE).

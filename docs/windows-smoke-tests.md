@@ -16,3 +16,6 @@ These checks require Windows 10 or 11 x64. Run them on a pilot computer with per
 12. Exit from the tray. Confirm the icon disappears and the process ends.
 
 13. Start with a settings file from v0.2.0 and confirm the old speed interval in minutes is converted to seconds.
+
+14. Open History and select each time range. Confirm the view updates automatically every minute and with Refresh. Export CSV and verify it contains only the selected range.
+15. Confirm the 1-month range grows as records accumulate and older records are pruned.
