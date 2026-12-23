@@ -4,6 +4,8 @@ Changes are recorded here using Keep a Changelog sections.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-23
+
 ### Added
 
 - Windows tray monitoring with configurable connection checks and download tests.
