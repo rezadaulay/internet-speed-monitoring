@@ -4,6 +4,19 @@ Changes are recorded here using Keep a Changelog sections.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-23
+
+### Added
+
+- Filter history by the last 1, 6, or 12 hours, 1, 2, or 7 days, or 1 month.
+- Refresh the history view manually or let it update every minute.
+- Export the selected time range to CSV.
+- Add the MIT license.
+
+### Changed
+
+- Retain history for up to one month using daily files for new records.
+
 ## [0.3.0] - 2026-12-23
 
 ### Changed
