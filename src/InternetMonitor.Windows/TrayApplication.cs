@@ -11,10 +11,10 @@ internal sealed class TrayApplication : ApplicationContext
     private readonly System.Windows.Forms.Timer startTimer = new() { Interval = 1 };
     private readonly HttpClient client = new(new HttpClientHandler { AllowAutoRedirect = false })
     { Timeout = Timeout.InfiniteTimeSpan };
-    private readonly Icon checkingIcon = TrayIcons.Create(Color.LightGray);
-    private readonly Icon goodIcon = TrayIcons.Create(Color.LimeGreen);
-    private readonly Icon slowIcon = TrayIcons.Create(Color.Gold);
-    private readonly Icon offlineIcon = TrayIcons.Create(Color.IndianRed);
+    private readonly Icon checkingIcon = TrayIcons.Load("checking");
+    private readonly Icon goodIcon = TrayIcons.Load("good");
+    private readonly Icon slowIcon = TrayIcons.Load("slow");
+    private readonly Icon offlineIcon = TrayIcons.Load("offline");
     private readonly HistoryStore history = new();
     private MonitorSettings settings = new();
     private MonitorSession? session;
