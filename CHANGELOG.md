@@ -4,6 +4,13 @@ Changes are recorded here using Keep a Changelog sections.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-23
+
+### Added
+
+- Play a notification sound for new incidents and recovery, with a Settings toggle.
+- Support an optional locally supplied sound and fall back to the Windows system sound.
+
 ## [0.4.0] - 2026-12-23
 
 ### Added

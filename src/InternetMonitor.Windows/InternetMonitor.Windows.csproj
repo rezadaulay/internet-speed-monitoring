@@ -13,5 +13,6 @@
   <ItemGroup>
     <ProjectReference Include="../InternetMonitor.Core/InternetMonitor.Core.csproj" />
     <EmbeddedResource Include="Assets/tray-*.ico" LogicalName="InternetMonitor.Windows.Assets.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Audio/notification.wav" LogicalName="InternetMonitor.Windows.Audio.notification.wav" Condition="Exists('Audio/notification.wav')" />
   </ItemGroup>
 </Project>

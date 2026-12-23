@@ -36,3 +36,6 @@ settings.local.json
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Pixabay audio is local only. See the audio notice.
+src/InternetMonitor.Windows/Audio/notification.wav

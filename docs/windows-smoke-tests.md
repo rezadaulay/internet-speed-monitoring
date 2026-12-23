@@ -19,3 +19,5 @@ These checks require Windows 10 or 11 x64. Run them on a pilot computer with per
 
 14. Open History and select each time range. Confirm the view updates automatically every minute and with Refresh. Export CSV and verify it contains only the selected range.
 15. Confirm the 1-month range grows as records accumulate and older records are pruned.
+
+16. Trigger a slow or offline incident and a recovery. Confirm the sound plays once for each notification. Disable Play notification sound in Settings and verify visual alerts still appear.

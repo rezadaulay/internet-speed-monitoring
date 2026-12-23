@@ -26,7 +26,7 @@ Requires the .NET 10 SDK to build. Target Windows 10/11 x64. Windows execution a
 
 The initial setup defaults to a 30 Mbps download threshold, a connection check every 15 seconds, and a speed test every 300 seconds. Both intervals accept any whole number of seconds from 5 upward, within the supported timer range. Right-click the tray icon for Status, Test Now, Settings, History, Help, or Exit. Hover for the latest result. Double-click for Status.
 
-Two consecutive failed connection checks mark the connection Offline. A speed result below the threshold marks it Slow. Windows notifications appear once per incident and once when speed returns to the threshold. A failed speed test is shown as Test unavailable. Checks resume after sleep.
+Two consecutive failed connection checks mark the connection Offline. A speed result below the threshold marks it Slow. Windows notifications appear once per incident and once when speed returns to the threshold. The notification sound can be disabled in Settings. Public source builds use the Windows notification sound unless the optional local audio is supplied. A failed speed test is shown as Test unavailable. Checks resume after sleep.
 
 Settings and up to one month of history are stored under `%LOCALAPPDATA%\InternetMonitor`. History offers the last 1, 6, or 12 hours, 1, 2, or 7 days, or 1 month. The view refreshes every minute and can also be refreshed manually. CSV export uses the selected range. Older records already removed by earlier versions cannot be recovered. Startup uses the current user's Windows Run registry key.
 
@@ -57,4 +57,6 @@ Muhamad Alfisyahreza Daulay · [daulayreza@gmail.com](mailto:daulayreza@gmail.co
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Project code is released under the [MIT License](LICENSE). The notification audio is licensed separately under the [Pixabay Content License](https://pixabay.com/service/license-summary/).
+
+The optional local notification sound is [New Notification 022 by Universfield](https://pixabay.com/sound-effects/film-special-effects-new-notification-022-370046/) via Pixabay. It is covered by the [Pixabay Content License](https://pixabay.com/service/license-summary/). See [audio notice](src/InternetMonitor.Windows/Audio/NOTICE.md).
