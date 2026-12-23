@@ -4,6 +4,12 @@ Changes are recorded here using Keep a Changelog sections.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-23
+
+### Fixed
+
+- Keep Settings actions visible at the bottom of the window and use a more compact field layout.
+
 ## [0.5.0] - 2026-12-23
 
 ### Added

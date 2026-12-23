@@ -21,3 +21,5 @@ These checks require Windows 10 or 11 x64. Run them on a pilot computer with per
 15. Confirm the 1-month range grows as records accumulate and older records are pruned.
 
 16. Trigger a slow or offline incident and a recovery. Confirm the sound plays once for each notification. Disable Play notification sound in Settings and verify visual alerts still appear.
+
+17. Open Settings at 100%, 125%, 150%, and 200% display scaling. Confirm Save and Cancel remain visible, including when the window is resized.
