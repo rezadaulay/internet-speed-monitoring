@@ -5,13 +5,17 @@ namespace InternetMonitor.Windows;
 internal sealed class SettingsForm : Form
 {
     private readonly NumericUpDown threshold = new() { DecimalPlaces = 1, Minimum = 0.1m, Maximum = 10000m, Increment = 1m, Width = 150 };
-    private readonly ComboBox connection = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 150 };
-    private readonly ComboBox interval = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 150 };
+    private readonly NumericUpDown connection = CreateIntervalInput();
+    private readonly NumericUpDown interval = CreateIntervalInput();
     private readonly CheckBox notifications = new() { Text = "Show Windows notifications", AutoSize = true };
     private readonly CheckBox startup = new() { Text = "Start when I sign in to Windows", AutoSize = true };
     private readonly Label estimate = new() { AutoSize = true, MaximumSize = new Size(430, 0) };
-    private static readonly int[] Seconds = [15, 30, 60];
-    private static readonly int[] Minutes = [2, 5, 10, 15];
+    private static NumericUpDown CreateIntervalInput() => new()
+    {
+        Minimum = MonitorSettings.MinimumIntervalSeconds,
+        Maximum = MonitorSettings.MaximumIntervalSeconds,
+        Increment = 1, Width = 150
+    };
     public MonitorSettings Settings { get; private set; }
 
     public SettingsForm(MonitorSettings settings, bool firstRun)
@@ -30,20 +34,18 @@ internal sealed class SettingsForm : Form
         layout.Controls.Add(Ui.Label("Minimum download speed (Mbps)"));
         threshold.Value = settings.MinimumMbps;
         layout.Controls.Add(threshold);
-        layout.Controls.Add(Ui.Label("Check connection every"));
-        foreach (int value in Seconds) connection.Items.Add($"{value} seconds");
-        connection.SelectedIndex = Array.IndexOf(Seconds, settings.ConnectionSeconds);
+        layout.Controls.Add(Ui.Label("Check connection every (seconds, minimum 5)"));
+        connection.Value = settings.ConnectionSeconds;
         layout.Controls.Add(connection);
-        layout.Controls.Add(Ui.Label("Test download speed every"));
-        foreach (int value in Minutes) interval.Items.Add($"{value} minutes");
-        interval.SelectedIndex = Array.IndexOf(Minutes, settings.IntervalMinutes);
+        layout.Controls.Add(Ui.Label("Test download speed every (seconds, minimum 5)"));
+        interval.Value = settings.SpeedIntervalSeconds;
         layout.Controls.Add(interval);
         notifications.Checked = settings.NotificationsEnabled;
         startup.Checked = settings.StartWithWindows;
         layout.Controls.Add(notifications);
         layout.Controls.Add(startup);
         layout.Controls.Add(estimate);
-        interval.SelectedIndexChanged += (_, _) => UpdateEstimate();
+        interval.ValueChanged += (_, _) => UpdateEstimate();
         UpdateEstimate();
         var buttons = new FlowLayoutPanel { AutoSize = true, Margin = new Padding(0, 8, 0, 0) };
         var save = new Button { Text = firstRun ? "Start monitoring" : "Save", AutoSize = true };
@@ -56,15 +58,17 @@ internal sealed class SettingsForm : Form
         CancelButton = cancel;
     }
 
-    private int SelectedMinutes => Minutes[Math.Max(0, interval.SelectedIndex)];
     private void UpdateEstimate() => estimate.Text =
-        $"Each speed test downloads 4 MB. At this interval, that is about {4.0 * 1440 / SelectedMinutes:N0} MB per day if left running.";
+        $"Each speed test downloads 4 MB. At this interval, that is about {4.0 * 86400 / (double)interval.Value:N0} MB per day if left running.";
     private void SaveSettings()
     {
+        connection.Validate();
+        interval.Validate();
+        threshold.Validate();
         var updated = new MonitorSettings
         {
-            MinimumMbps = threshold.Value, ConnectionSeconds = Seconds[Math.Max(0, connection.SelectedIndex)],
-            IntervalMinutes = SelectedMinutes, NotificationsEnabled = notifications.Checked,
+            MinimumMbps = threshold.Value, ConnectionSeconds = (int)connection.Value,
+            SpeedIntervalSeconds = (int)interval.Value, NotificationsEnabled = notifications.Checked,
             StartWithWindows = startup.Checked
         };
         try

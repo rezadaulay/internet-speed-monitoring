@@ -93,7 +93,7 @@ internal sealed class HelpForm : Form
         var panel = Ui.Stack(this);
         panel.Controls.Add(Ui.Heading("Help"));
         AddSection("Read the status", "Good means download speed meets your limit. Slow means it is below the limit. Offline means two connection checks failed. Test unavailable means the speed test could not finish.");
-        AddSection("Change your settings", "Open Settings from the system tray to change the minimum speed or check intervals. Save to apply your changes.");
+        AddSection("Change your settings", "Open Settings from the system tray to change the minimum speed or enter intervals in seconds. The minimum interval is 5 seconds. Save to apply your changes.");
         AddSection("Run a test", "Select Test Now from the tray menu. Hover over the tray icon to see the latest result.");
         AddSection("If your connection is slow", "Check your network connection. If the issue continues, open History and export a CSV file to share with IT.");
         var close = new Button { Text = "Close", AutoSize = true, DialogResult = DialogResult.Cancel };

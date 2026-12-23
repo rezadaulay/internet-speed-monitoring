@@ -24,7 +24,7 @@ Requires the .NET 10 SDK to build. Target Windows 10/11 x64. Windows execution a
 
 ## Use
 
-The initial setup defaults to a 30 Mbps download threshold, a connection check every 15 seconds, and a speed test every 5 minutes. Right-click the tray icon for Status, Test Now, Settings, History, Help, or Exit. Hover for the latest result. Double-click for Status.
+The initial setup defaults to a 30 Mbps download threshold, a connection check every 15 seconds, and a speed test every 300 seconds. Both intervals accept any whole number of seconds from 5 upward, within the supported timer range. Right-click the tray icon for Status, Test Now, Settings, History, Help, or Exit. Hover for the latest result. Double-click for Status.
 
 Two consecutive failed connection checks mark the connection Offline. A speed result below the threshold marks it Slow. Windows notifications appear once per incident and once when speed returns to the threshold. A failed speed test is shown as Test unavailable. Checks resume after sleep.
 
@@ -32,7 +32,7 @@ Settings and seven days of history are stored under `%LOCALAPPDATA%\InternetMoni
 
 ## Measurement and deployment
 
-A speed test downloads 4 MB from Cloudflare and estimates throughput over the full request duration. This is a lightweight estimate and can differ from full speed tests or performance to a CS application. At the default interval, speed tests use about 384 MB per computer per eight hours, plus small connectivity checks. Cloudflare sees connection information such as the client IP. Review Cloudflare's policies and confirm automated use is acceptable with IT before fleet rollout. The public endpoint has no service guarantee established by this project.
+A speed test downloads 4 MB from Cloudflare and estimates throughput over the full request duration. This is a lightweight estimate and can differ from full speed tests or performance to a CS application. At the default interval, speed tests use about 384 MB per computer per eight hours, plus small connectivity checks. A 5-second speed interval can use about 23 GB per eight hours. Cloudflare sees connection information such as the client IP. Review Cloudflare's policies and confirm automated use is acceptable with IT before fleet rollout. The public endpoint has no service guarantee established by this project.
 
 ## Tests
 
@@ -50,3 +50,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for branch, pull request, and release con
 ## Icons
 
 The app and tray icons are in `src/InternetMonitor.Windows/Assets`. To regenerate them, install Pillow and run `python3 scripts/generate-icons.py`. SVG sources and multi-resolution ICO files are included.
+
+## Author
+
+Muhamad Alfisyahreza Daulay · [daulayreza@gmail.com](mailto:daulayreza@gmail.com)

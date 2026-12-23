@@ -18,7 +18,7 @@ internal static class SettingsStore
         try
         {
             var settings = JsonSerializer.Deserialize<MonitorSettings>(File.ReadAllText(FilePath));
-            return settings?.IsValid() == true ? settings : null;
+            return settings?.MigrateLegacyIntervals();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
