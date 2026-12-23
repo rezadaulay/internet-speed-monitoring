@@ -10,6 +10,7 @@ public sealed record MonitorSettings
     public int ConnectionSeconds { get; init; } = 15;
     public int SpeedIntervalSeconds { get; init; } = 300;
     public bool NotificationsEnabled { get; init; } = true;
+    public bool NotificationSoundEnabled { get; init; } = true;
     public bool StartWithWindows { get; init; } = true;
 
     [System.Text.Json.Serialization.JsonPropertyName("IntervalMinutes")]

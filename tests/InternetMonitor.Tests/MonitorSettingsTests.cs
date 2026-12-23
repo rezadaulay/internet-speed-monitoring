@@ -14,7 +14,17 @@ public class MonitorSettingsTests
         Assert.Equal(15, settings.ConnectionSeconds);
         Assert.Equal(300, settings.SpeedIntervalSeconds);
         Assert.True(settings.NotificationsEnabled);
+        Assert.True(settings.NotificationSoundEnabled);
         Assert.True(settings.StartWithWindows);
+    }
+
+    [Fact]
+    public void OlderSettingsEnableSoundByDefaultAndAllowDisablingIt()
+    {
+        var old = JsonSerializer.Deserialize<MonitorSettings>("""{"NotificationsEnabled":true}""");
+        Assert.True(old!.NotificationSoundEnabled);
+        var muted = old with { NotificationSoundEnabled = false };
+        Assert.False(JsonSerializer.Deserialize<MonitorSettings>(JsonSerializer.Serialize(muted))!.NotificationSoundEnabled);
     }
 
     [Theory]

@@ -15,6 +15,7 @@ internal sealed class TrayApplication : ApplicationContext
     private readonly Icon goodIcon = TrayIcons.Load("good");
     private readonly Icon slowIcon = TrayIcons.Load("slow");
     private readonly Icon offlineIcon = TrayIcons.Load("offline");
+    private readonly NotificationSound notificationSound = new();
     private readonly HistoryStore history = new();
     private MonitorSettings settings = new();
     private MonitorSession? session;
@@ -120,6 +121,7 @@ internal sealed class TrayApplication : ApplicationContext
             $"Download is {speed:F1} Mbps, below your {settings.MinimumMbps} Mbps limit.";
         tray.ShowBalloonTip(5000, title, message,
             notification == "recovered" ? ToolTipIcon.Info : ToolTipIcon.Warning);
+        if (settings.NotificationSoundEnabled) notificationSound.Play();
     }
 
     private void UpdateDisplay(MonitorState state, double? speed)
@@ -156,6 +158,7 @@ internal sealed class TrayApplication : ApplicationContext
             tray.Dispose();
             menu.Dispose();
             client.Dispose();
+            notificationSound.Dispose();
             checkingIcon.Dispose();
             goodIcon.Dispose();
             slowIcon.Dispose();

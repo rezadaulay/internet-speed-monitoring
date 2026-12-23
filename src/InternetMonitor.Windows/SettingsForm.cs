@@ -8,6 +8,7 @@ internal sealed class SettingsForm : Form
     private readonly NumericUpDown connection = CreateIntervalInput();
     private readonly NumericUpDown interval = CreateIntervalInput();
     private readonly CheckBox notifications = new() { Text = "Show Windows notifications", AutoSize = true };
+    private readonly CheckBox sound = new() { Text = "Play notification sound", AutoSize = true };
     private readonly CheckBox startup = new() { Text = "Start when I sign in to Windows", AutoSize = true };
     private readonly Label estimate = new() { AutoSize = true, MaximumSize = new Size(430, 0) };
     private static NumericUpDown CreateIntervalInput() => new()
@@ -26,7 +27,7 @@ internal sealed class SettingsForm : Form
         AutoScaleMode = AutoScaleMode.Dpi;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = MinimizeBox = false;
-        ClientSize = new Size(490, 442);
+        ClientSize = new Size(490, 475);
         Padding = new Padding(22);
         var layout = Ui.Stack(this);
         layout.Controls.Add(Ui.Heading("Monitoring settings"));
@@ -42,7 +43,11 @@ internal sealed class SettingsForm : Form
         layout.Controls.Add(interval);
         notifications.Checked = settings.NotificationsEnabled;
         startup.Checked = settings.StartWithWindows;
+        sound.Checked = settings.NotificationSoundEnabled;
+        sound.Enabled = notifications.Checked;
+        notifications.CheckedChanged += (_, _) => sound.Enabled = notifications.Checked;
         layout.Controls.Add(notifications);
+        layout.Controls.Add(sound);
         layout.Controls.Add(startup);
         layout.Controls.Add(estimate);
         interval.ValueChanged += (_, _) => UpdateEstimate();
@@ -69,7 +74,7 @@ internal sealed class SettingsForm : Form
         {
             MinimumMbps = threshold.Value, ConnectionSeconds = (int)connection.Value,
             SpeedIntervalSeconds = (int)interval.Value, NotificationsEnabled = notifications.Checked,
-            StartWithWindows = startup.Checked
+            NotificationSoundEnabled = sound.Checked, StartWithWindows = startup.Checked
         };
         try
         {
