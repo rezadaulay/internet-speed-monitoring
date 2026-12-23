@@ -4,6 +4,14 @@ Changes are recorded here using Keep a Changelog sections.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-23
+
+### Added
+
+- Add a manual Download and Upload test to Status and the tray menu, with cancellation and data usage guidance.
+- Improve Status scaling, high-contrast colors, and screen-reader feedback.
+- Add Windows Forms tests for the manual test interface and additional network scenarios.
+
 ## [0.5.1] - 2026-12-23
 
 ### Fixed

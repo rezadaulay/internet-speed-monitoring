@@ -26,13 +26,15 @@ Requires the .NET 10 SDK to build. Target Windows 10/11 x64. Windows execution a
 
 The initial setup defaults to a 30 Mbps download threshold, a connection check every 15 seconds, and a speed test every 300 seconds. Both intervals accept any whole number of seconds from 5 upward, within the supported timer range. Right-click the tray icon for Status, Test Now, Settings, History, Help, or Exit. Hover for the latest result. Double-click for Status.
 
+In Status, select **Test Now** to measure Download and Upload. The tray menu's **Test Now** opens Status and starts the same test. Select **Cancel Test** to stop it. Manual results are shown in the window and are not added to monitoring history.
+
 Two consecutive failed connection checks mark the connection Offline. A speed result below the threshold marks it Slow. Windows notifications appear once per incident and once when speed returns to the threshold. The notification sound can be disabled in Settings. Public source builds use the Windows notification sound unless the optional local audio is supplied. A failed speed test is shown as Test unavailable. Checks resume after sleep.
 
 Settings and up to one month of history are stored under `%LOCALAPPDATA%\InternetMonitor`. History offers the last 1, 6, or 12 hours, 1, 2, or 7 days, or 1 month. The view refreshes every minute and can also be refreshed manually. CSV export uses the selected range. Older records already removed by earlier versions cannot be recovered. Startup uses the current user's Windows Run registry key.
 
 ## Measurement and deployment
 
-A speed test downloads 4 MB from Cloudflare and estimates throughput over the full request duration. This is a lightweight estimate and can differ from full speed tests or performance to a CS application. At the default interval, speed tests use about 384 MB per computer per eight hours, plus small connectivity checks. A 5-second speed interval can use about 23 GB per eight hours. Cloudflare sees connection information such as the client IP. Review Cloudflare's policies and confirm automated use is acceptable with IT before fleet rollout. The public endpoint has no service guarantee established by this project.
+An automatic speed test downloads 4 MB from Cloudflare and estimates throughput over the full request duration. A manual test uses 1 MB and 4 MB samples in each direction, about 10 MB total. Results use the total bytes and elapsed time for each direction. These estimates can differ from the Cloudflare website and performance to a CS application. Automatic and manual speed tests run one at a time. At the default interval, automatic speed tests use about 384 MB per computer per eight hours, plus small connectivity checks. A 5-second speed interval can use about 23 GB per eight hours. Cloudflare sees connection information such as the client IP. Review Cloudflare's policies and confirm automated use is acceptable with IT before fleet rollout. The public endpoint has no service guarantee established by this project.
 
 ## Tests
 
@@ -41,7 +43,7 @@ dotnet test -c Release
 dotnet test -c Release --collect:"XPlat Code Coverage"
 ```
 
-Tests use simulated HTTP responses and do not contact Cloudflare. Windows tray, startup, and notification behavior still require a Windows smoke test.
+Tests use simulated HTTP responses and do not contact Cloudflare. The solution also runs Windows Forms tests on Windows, covering manual test states, accessibility settings, and resized layouts. These tests are skipped on other operating systems. Windows tray, startup, notifications, high contrast, and Narrator still require a Windows smoke test.
 
 ## Contributing
 

@@ -26,8 +26,8 @@ internal sealed class TrayApplication : ApplicationContext
 
     public TrayApplication()
     {
-        AddMenu("Status", ShowStatus);
-        AddMenu("Test Now", () => session?.TestNow());
+        AddMenu("Status", () => ShowStatus());
+        AddMenu("Test Now", () => ShowStatus(runTest: true));
         AddMenu("Settings", OpenSettings);
         AddMenu("History", () => new HistoryForm(history).Show());
         AddMenu("Help", () => new HelpForm().Show());
@@ -93,17 +93,22 @@ internal sealed class TrayApplication : ApplicationContext
         RestartSession();
     }
 
-    private void ShowStatus()
+    private void ShowStatus(bool runTest = false)
     {
         if (statusForm is null || statusForm.IsDisposed)
         {
-            statusForm = new StatusForm();
+            statusForm = new StatusForm(RunManualTestAsync);
             statusForm.FormClosed += (_, _) => statusForm = null;
         }
         statusForm.UpdateStatus(session?.State ?? MonitorState.Checking, session?.Speed, measured);
         if (!statusForm.Visible) statusForm.Show();
         statusForm.Activate();
+        if (runTest) statusForm.StartTest();
     }
+
+    private Task<SpeedTestResult> RunManualTestAsync(CancellationToken cancellationToken) =>
+        session?.RunManualTestAsync(cancellationToken) ??
+        Task.FromException<SpeedTestResult>(new InvalidOperationException("Monitoring has not started."));
 
     private void OnUpdate(MonitorState state, double? speed, bool speedMeasured, string? notification)
     {

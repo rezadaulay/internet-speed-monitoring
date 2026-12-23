@@ -5,6 +5,166 @@ namespace InternetMonitor.Tests;
 
 public class CloudflareProbeTests
 {
+    [Fact]
+    public async Task CancelDuringUploadReleasesTheSpeedTestLock()
+    {
+        var uploadStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var handler = new StubHandler(async (request, token) =>
+        {
+            if (request.Method == HttpMethod.Post)
+            {
+                uploadStarted.SetResult();
+                await Task.Delay(Timeout.InfiniteTimeSpan, token);
+            }
+            int size = request.RequestUri!.Query.Contains("1000000&") ? 1_000_000 : CloudflareProbe.SampleBytes;
+            return Response(new byte[size]);
+        });
+        using var client = new HttpClient(handler);
+        using var cancellation = new CancellationTokenSource();
+        var probe = new CloudflareProbe(client);
+        var manual = probe.MeasureFullAsync(cancellation.Token);
+        await uploadStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var automatic = probe.MeasureDownloadAsync(CancellationToken.None);
+        Assert.False(automatic.IsCompleted);
+        cancellation.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => manual);
+        Assert.True(await automatic.WaitAsync(TimeSpan.FromSeconds(5)) > 0);
+    }
+
+    [Fact]
+    public async Task ManualDownloadFailureDoesNotStartUpload()
+    {
+        var methods = new List<HttpMethod>();
+        using var handler = new StubHandler((request, _) =>
+        {
+            methods.Add(request.Method);
+            return Task.FromResult(Response([1]));
+        });
+        using var client = new HttpClient(handler);
+        var probe = new CloudflareProbe(client);
+        await Assert.ThrowsAsync<HttpRequestException>(() => probe.MeasureFullAsync(CancellationToken.None));
+        Assert.Equal(new[] { HttpMethod.Get }, methods);
+    }
+
+    [Fact]
+    public async Task AutomaticTestWaitsForManualTestToFinish()
+    {
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var resume = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int calls = 0;
+        using var handler = new StubHandler(async (request, token) =>
+        {
+            if (Interlocked.Increment(ref calls) == 1)
+            {
+                started.SetResult();
+                await resume.Task.WaitAsync(token);
+            }
+            if (request.Method == HttpMethod.Post)
+            {
+                await request.Content!.CopyToAsync(Stream.Null, token);
+                return Response([]);
+            }
+            int size = request.RequestUri!.Query.Contains("1000000&") ? 1_000_000 : CloudflareProbe.SampleBytes;
+            return Response(new byte[size]);
+        });
+        using var client = new HttpClient(handler);
+        var probe = new CloudflareProbe(client);
+        var manual = probe.MeasureFullAsync(CancellationToken.None);
+        await started.Task;
+        var automatic = probe.MeasureDownloadAsync(CancellationToken.None);
+        Assert.Equal(1, Volatile.Read(ref calls));
+        resume.SetResult();
+        await manual.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.True(await automatic.WaitAsync(TimeSpan.FromSeconds(5)) > 0);
+        Assert.Equal(5, calls);
+    }
+
+    [Fact]
+    public async Task PreCanceledManualTestSendsNoRequests()
+    {
+        int calls = 0;
+        using var handler = new StubHandler((_, _) =>
+        {
+            calls++;
+            return Task.FromResult(Response([]));
+        });
+        using var client = new HttpClient(handler);
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            new CloudflareProbe(client).MeasureFullAsync(cancellation.Token));
+        Assert.Equal(0, calls);
+    }
+
+    [Fact]
+    public async Task ManualTestMeasuresBothDirectionsWithTwoSampleSizes()
+    {
+        var requests = new List<(HttpMethod Method, string Path, int Bytes)>();
+        using var handler = new StubHandler(async (request, token) =>
+        {
+            var uri = request.RequestUri!;
+            Assert.Equal("speed.cloudflare.com", uri.Host);
+            if (request.Method == HttpMethod.Get)
+            {
+                int size = int.Parse(uri.Query.Split('&')[0][7..]);
+                requests.Add((request.Method, uri.AbsolutePath, size));
+                return Response(new byte[size]);
+            }
+            byte[] body = await request.Content!.ReadAsByteArrayAsync(token);
+            requests.Add((request.Method, uri.AbsolutePath, body.Length));
+            Assert.Equal("application/octet-stream", request.Content.Headers.ContentType!.MediaType);
+            return Response([]);
+        });
+        using var client = new HttpClient(handler);
+        var result = await new CloudflareProbe(client).MeasureFullAsync(CancellationToken.None);
+        Assert.True(result.DownloadMbps > 0);
+        Assert.True(result.UploadMbps > 0);
+        Assert.Equal(new[]
+        {
+            (HttpMethod.Get, "/__down", 1_000_000), (HttpMethod.Get, "/__down", 4_000_000),
+            (HttpMethod.Post, "/__up", 1_000_000), (HttpMethod.Post, "/__up", 4_000_000)
+        }, requests);
+    }
+
+    [Fact]
+    public async Task ManualUploadFailureDoesNotReturnPartialResult()
+    {
+        using var handler = new StubHandler((request, _) => Task.FromResult(
+            request.Method == HttpMethod.Get
+                ? Response(new byte[request.RequestUri!.Query.Contains("1000000&") ? 1_000_000 : CloudflareProbe.SampleBytes])
+                : new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)));
+        using var client = new HttpClient(handler);
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() =>
+            new CloudflareProbe(client).MeasureFullAsync(CancellationToken.None));
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, error.StatusCode);
+    }
+
+    [Fact]
+    public async Task ManualTestCanBeCancelledWhileWaitingForAutomaticTest()
+    {
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var finish = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int calls = 0;
+        using var handler = new StubHandler(async (_, token) =>
+        {
+            Interlocked.Increment(ref calls);
+            started.SetResult();
+            await finish.Task.WaitAsync(token);
+            return Response(new byte[CloudflareProbe.SampleBytes]);
+        });
+        using var client = new HttpClient(handler);
+        var probe = new CloudflareProbe(client);
+        var automatic = probe.MeasureDownloadAsync(CancellationToken.None);
+        await started.Task;
+        using var cancel = new CancellationTokenSource();
+        var manual = probe.MeasureFullAsync(cancel.Token);
+        cancel.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => manual);
+        finish.SetResult();
+        Assert.True(await automatic > 0);
+        Assert.Equal(1, calls);
+    }
+
     [Theory]
     [InlineData(4_000_000, 1, 32)]
     [InlineData(1_000_000, 2, 4)]
