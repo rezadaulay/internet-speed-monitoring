@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using InternetMonitor.Core;
 using System.Windows.Forms.Automation;
 
@@ -309,6 +311,26 @@ internal sealed class HelpForm : Form
         AddSection("Run a test", "Open Status and select Test Now to measure download and upload. You can also select Test Now from the tray menu. A manual test uses about 10 MB. Select Cancel Test to stop it.");
         AddSection("Review history", "Open History and select a time range. The view updates every minute. Select Refresh to update it now. Export CSV includes the selected range. History is kept for up to one month.");
         AddSection("If your connection is slow", "Check your network connection. If the issue continues, open History and export a CSV file to share with IT.");
+        AddSection("Report an outage to your team", "Check History for times you can confirm. If you want to draft a report in ShiftNib, choose which details to enter in your browser.");
+        var shiftNibLink = new LinkLabel
+        {
+            Text = "Open ShiftNib in your browser", AutoSize = true,
+            Margin = new Padding(0, 0, 0, 12), TabStop = true
+        };
+        shiftNibLink.LinkClicked += (_, _) =>
+        {
+            const string url = "https://shiftnib.pages.dev/?utm_source=desktop&utm_medium=referral&utm_campaign=pilot";
+            try
+            {
+                using var browser = Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+            {
+                MessageBox.Show(this, "Could not open your browser. Visit https://shiftnib.pages.dev/ to draft a report.",
+                    "Internet Monitor", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        };
+        panel.Controls.Add(shiftNibLink);
         var close = new Button { Text = "Close", AutoSize = true, DialogResult = DialogResult.Cancel };
         close.Click += (_, _) => Close();
         layout.Controls.Add(close, 0, 1);
